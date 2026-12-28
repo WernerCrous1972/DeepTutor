@@ -10,6 +10,7 @@ Run on a clean checkout:  python my-study-buddy/apply.py
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -93,9 +94,22 @@ def wordmarks(path: str) -> None:
     file.write_text(text, encoding="utf-8")
 
 
+# DeepTutor 1.7.7's login page, which ours replaces. If a new version changes it,
+# copy any sign-in changes into my-study-buddy/login/page.tsx, then update this.
+LOGIN_SHA256 = "11f31e926b0a210bf8937df4915aca855bddac91edc0a84be8f769bc11c236ab"
+
+
+def front_page() -> None:
+    target = WEB / "app/(auth)/login"
+    if hashlib.sha256((target / "page.tsx").read_bytes()).hexdigest() != LOGIN_SHA256:
+        raise SystemExit("DeepTutor changed its login page; review my-study-buddy/login/page.tsx")
+    for name in ("page.tsx", "welcome.module.css"):
+        shutil.copyfile(HERE / "login" / name, target / name)
+    shutil.copytree(BRAND / "welcome", WEB / "public/brand/welcome")
+
+
 def interface() -> None:
-    for page in ("login", "register"):
-        edit(f"web/app/(auth)/{page}/page.tsx", (r"(?m)^( +)DeepTutor$", rf"\1{NEW}", 1))
+    edit("web/app/(auth)/register/page.tsx", (r"(?m)^( +)DeepTutor$", rf"\1{NEW}", 1))
     edit(
         "web/app/layout.tsx",
         (r'title: "DeepTutor"', f'title: "{NEW}"', 1),
@@ -170,6 +184,7 @@ def tutor() -> None:
 
 if __name__ == "__main__":
     images()
+    front_page()
     interface()
     wording()
     tutor()

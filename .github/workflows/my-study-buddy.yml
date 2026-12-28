@@ -61,6 +61,8 @@ jobs:
           core = zipfile.ZipFile(next(Path("dist/packages").glob("deeptutor-*.whl")))
           logo = Path("my-study-buddy/brand/color-logo.png").read_bytes()
           assert web.read("deeptutor_web/public/brand/color-logo.png") == logo
+          assert "deeptutor_web/public/brand/welcome/scene-wide.webp" in web.namelist()
+          assert any(b"Learning is better together" in web.read(n) for n in web.namelist() if n.endswith(".js"))
           assert "deeptutor_web/server.js" in web.namelist()
           assert any(b"My Study Buddy" in web.read(n) for n in web.namelist() if n.endswith(".js"))
           assert b"You are My Study Buddy" in core.read("deeptutor/agents/chat/prompts/en/agentic_chat.yaml")
