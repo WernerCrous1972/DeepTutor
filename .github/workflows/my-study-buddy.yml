@@ -1,0 +1,73 @@
+name: My Study Buddy
+
+# Builds the rebranded app. Publishes nothing: the packages stay with the run.
+on:
+  push:
+    branches: [my-study-buddy]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: my-study-buddy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Apply the My Study Buddy branding
+        run: python my-study-buddy/apply.py
+
+      - name: Install build tools
+        run: python -m pip install --upgrade pip build packaging setuptools wheel
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci --legacy-peer-deps
+
+      - name: Build the web pages
+        run: python scripts/prepare_web_package.py
+        env:
+          NEXT_PUBLIC_API_BASE: __NEXT_PUBLIC_API_BASE_PLACEHOLDER__
+          NEXT_PUBLIC_AUTH_ENABLED: __NEXT_PUBLIC_AUTH_ENABLED_PLACEHOLDER__
+
+      - name: Build the packages
+        run: python scripts/build_modules.py --output dist/packages --module core --module web
+
+      - name: Check the branding is inside the packages
+        shell: python
+        run: |
+          import zipfile
+          from pathlib import Path
+
+          web = zipfile.ZipFile(next(Path("dist/packages").glob("deeptutor_web-*.whl")))
+          core = zipfile.ZipFile(next(Path("dist/packages").glob("deeptutor-*.whl")))
+          logo = Path("my-study-buddy/brand/color-logo.png").read_bytes()
+          assert web.read("deeptutor_web/public/brand/color-logo.png") == logo
+          assert "deeptutor_web/server.js" in web.namelist()
+          assert any(b"My Study Buddy" in web.read(n) for n in web.namelist() if n.endswith(".js"))
+          assert b"You are My Study Buddy" in core.read("deeptutor/agents/chat/prompts/en/agentic_chat.yaml")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: my-study-buddy-packages
+          path: dist/packages/*.whl
+          if-no-files-found: error
+          retention-days: 90

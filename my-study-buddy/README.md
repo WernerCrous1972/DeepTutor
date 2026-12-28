@@ -1,0 +1,26 @@
+# My Study Buddy
+
+A non-commercial study companion built on
+[DeepTutor](https://github.com/HKUDS/DeepTutor) (Apache License 2.0, see `LICENSE`).
+It is not affiliated with or endorsed by the DeepTutor project.
+
+## What is different from DeepTutor
+
+DeepTutor's own files are not edited in this repository. `apply.py` makes these
+changes when the app is built:
+
+- logos and icons in `web/public`
+- the product name in the login pages, page title, sidebar, chat and interface wording
+- the name the tutor uses for itself in the English chat prompts
+
+Wording about DeepTutor's own releases and updates keeps the DeepTutor name.
+
+## Building
+
+A push to the `my-study-buddy` branch runs `.github/workflows/my-study-buddy.yml`,
+which leaves the finished packages in that run's `my-study-buddy-packages` download.
+
+To move to a new DeepTutor version, merge its release tag into this branch and
+push. `apply.py` stops with a clear message if DeepTutor moved something it changes.
+
+Never commit chats, study material, or API keys here: this repository is public.
