@@ -111,6 +111,12 @@ def front_page() -> None:
     shutil.copytree(BRAND / "welcome", WEB / "public/brand/welcome")
 
 
+def start_page() -> None:
+    """Send students to their study buddy, and everyone else to the chat."""
+    shutil.copytree(HERE / "start", WEB / "app/start")
+    edit("web/next.config.js", (r'source: "/", destination: "/chat"', 'source: "/", destination: "/start"', 1))
+
+
 def interface() -> None:
     edit("web/app/(auth)/register/page.tsx", (r"(?m)^( +)DeepTutor$", rf"\1{NEW}", 1))
     edit(
@@ -188,6 +194,7 @@ def tutor() -> None:
 if __name__ == "__main__":
     images()
     front_page()
+    start_page()
     interface()
     wording()
     tutor()

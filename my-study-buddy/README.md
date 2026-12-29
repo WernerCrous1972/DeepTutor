@@ -11,6 +11,7 @@ changes when the app is built:
 
 - logos and icons in `web/public`
 - the front page with the login form (`login/`), in place of DeepTutor's login page
+- a first page (`start/`) that takes a student with one study buddy straight to it
 - the product name in the registration page, page title, sidebar, chat and interface wording
 - the name the tutor uses for itself in the English chat prompts
 - a 5-minute login pause after 5 wrong passwords in a row (`login_limit.py`)
