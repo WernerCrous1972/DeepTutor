@@ -16,6 +16,8 @@ from pathlib import Path
 import re
 import shutil
 
+import login_limit
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 WEB = ROOT / "web"
@@ -188,4 +190,5 @@ if __name__ == "__main__":
     interface()
     wording()
     tutor()
+    login_limit.patch(ROOT / "deeptutor/api/routers/auth.py")
     print(f"{NEW} branding applied")
