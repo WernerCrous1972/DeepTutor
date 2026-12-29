@@ -16,6 +16,7 @@ from pathlib import Path
 import re
 import shutil
 
+import cookie_lax
 import login_limit
 
 HERE = Path(__file__).resolve().parent
@@ -191,4 +192,5 @@ if __name__ == "__main__":
     wording()
     tutor()
     login_limit.patch(ROOT / "deeptutor/api/routers/auth.py")
+    cookie_lax.patch(ROOT / "deeptutor/api/routers/auth.py")
     print(f"{NEW} branding applied")

@@ -14,6 +14,7 @@ changes when the app is built:
 - the product name in the registration page, page title, sidebar, chat and interface wording
 - the name the tutor uses for itself in the English chat prompts
 - a 5-minute login pause after 5 wrong passwords in a row (`login_limit.py`)
+- a login cookie that other websites cannot use (`cookie_lax.py`)
 
 Wording about DeepTutor's own releases and updates keeps the DeepTutor name.
 
