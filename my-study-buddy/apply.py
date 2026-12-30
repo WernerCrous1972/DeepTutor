@@ -143,6 +143,12 @@ def interface() -> None:
             (r'alt="DeepTutor"', f'alt="{NEW}"', 1),
             (r"select-none dark:invert", "select-none", 1),
         )
+    # On phones the 40px greeting wrapped to three lines and its top was cut off.
+    edit(
+        "web/features/chat/components/ChatWorkspace.tsx",
+        (r"overflow-hidden pb-14 animate-fade-in", "overflow-hidden pb-6 sm:pb-14 animate-fade-in", 1),
+        (r"font-serif text-\[40px\]", "font-serif text-[26px] sm:text-[40px]", 1),
+    )
     edit("web/features/notes/components/NoteBlockPreview.tsx", (r"width=\{1600\} height=\{313\}", f"width={{{FULL_SIZE[0]}}} height={{{FULL_SIZE[1]}}}", 1))
     edit("web/features/chat/trace/TracePresentation.tsx", (r'\|\| "DeepTutor"', f'|| "{NEW}"', 1))
     edit("web/components/chat/home/AnswerModeMenu.tsx", (r'matches\("DeepTutor"\)', f'matches("{NEW}")', 1))
