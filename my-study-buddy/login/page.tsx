@@ -3,6 +3,7 @@
 // My Study Buddy's front page. apply.py puts it in place of DeepTutor's login
 // page; the sign-in behaviour below is the same as DeepTutor's.
 import {
+  Fragment,
   Suspense,
   useCallback,
   useEffect,
@@ -119,33 +120,36 @@ function BuddyDots() {
   );
 }
 
-// On wide screens the buddies wave once, then the second video of them working
-// repeats; it starts and ends on the first one's last frame. The wide picture stays
-// underneath for while the videos load or if they can't play.
-const WIDE =
-  "(min-width: 760.02px) and (min-aspect-ratio: 1001/1000) and (prefers-reduced-motion: no-preference)";
+// The buddies wave once, then the second video of them working repeats; it starts
+// and ends on the first one's last frame. The picture stays underneath for while the
+// videos load or if they can't play. TALL matches the picture's own switch below.
+const TALL = "(max-width: 760px), (max-aspect-ratio: 1/1)";
 
 function WavingScene() {
-  const [wide, setWide] = useState(false);
+  const [shape, setShape] = useState<"wide" | "tall" | null>(null);
   const [playing, setPlaying] = useState(false);
   const [working, setWorking] = useState(false);
   const loop = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    const query = window.matchMedia(WIDE);
+    const tall = window.matchMedia(TALL);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
     const update = () => {
-      setWide(query.matches);
-      if (!query.matches) {
-        setPlaying(false);
-        setWorking(false);
-      }
+      setPlaying(false);
+      setWorking(false);
+      setShape(still.matches || saving ? null : tall.matches ? "tall" : "wide");
     };
     update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
+    tall.addEventListener("change", update);
+    still.addEventListener("change", update);
+    return () => {
+      tall.removeEventListener("change", update);
+      still.removeEventListener("change", update);
+    };
   }, []);
 
-  if (!wide) return null;
+  if (!shape) return null;
   const quiet = {
     muted: true,
     playsInline: true,
@@ -155,12 +159,12 @@ function WavingScene() {
     tabIndex: -1,
   };
   return (
-    <>
+    <Fragment key={shape}>
       <video
         {...quiet}
         className={styles.wave}
         data-playing={playing}
-        src="/brand/welcome/scene-wide-wave.mp4"
+        src={`/brand/welcome/scene-${shape}-wave.mp4`}
         autoPlay
         onPlaying={() => setPlaying(true)}
         onEnded={() => loop.current?.play().catch(() => {})}
@@ -170,12 +174,12 @@ function WavingScene() {
         ref={loop}
         className={styles.wave}
         data-playing={working}
-        src="/brand/welcome/scene-wide-loop.mp4"
+        src={`/brand/welcome/scene-${shape}-loop.mp4`}
         preload={playing ? "auto" : "none"}
         loop
         onPlaying={() => setWorking(true)}
       />
-    </>
+    </Fragment>
   );
 }
 
@@ -259,7 +263,7 @@ function LoginPageContent() {
       <div className={styles.stage}>
         <picture>
           <source
-            media="(max-width: 760px), (max-aspect-ratio: 1/1)"
+            media={TALL}
             srcSet="/brand/welcome/scene-tall.webp"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
