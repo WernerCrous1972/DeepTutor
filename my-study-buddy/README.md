@@ -10,7 +10,9 @@ DeepTutor's own files are not edited in this repository. `apply.py` makes these
 changes when the app is built:
 
 - logos and icons in `web/public`
-- the front page with the login form (`login/`), in place of DeepTutor's login page
+- the front page with the login form (`login/`), in place of DeepTutor's login page;
+  on wide screens the buddies wave once and then keep working, and phones get the
+  still picture
 - a first page (`start/`) that takes a student with one study buddy straight to it
 - the product name in the registration page, page title, sidebar, chat and interface wording
 - the name the tutor uses for itself in the English chat prompts

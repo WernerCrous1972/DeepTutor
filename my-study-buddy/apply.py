@@ -109,6 +109,11 @@ def front_page() -> None:
     for name in ("page.tsx", "welcome.module.css"):
         shutil.copyfile(HERE / "login" / name, target / name)
     shutil.copytree(BRAND / "welcome", WEB / "public/brand/welcome")
+    # DeepTutor sends visitors who are not logged in away from videos; let ours through.
+    edit(
+        "web/lib/proxy-policy.ts",
+        (r"(?m)^    STATIC_ASSET\.test\(pathname\)$", r"    STATIC_ASSET.test(pathname) ||\n    /^\\/brand\\/welcome\\/[\\w-]+\\.mp4$/.test(pathname)", 1),
+    )
 
 
 def start_page() -> None:

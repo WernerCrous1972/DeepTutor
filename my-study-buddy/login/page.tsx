@@ -119,6 +119,66 @@ function BuddyDots() {
   );
 }
 
+// On wide screens the buddies wave once, then the second video of them working
+// repeats; it starts and ends on the first one's last frame. The wide picture stays
+// underneath for while the videos load or if they can't play.
+const WIDE =
+  "(min-width: 760.02px) and (min-aspect-ratio: 1001/1000) and (prefers-reduced-motion: no-preference)";
+
+function WavingScene() {
+  const [wide, setWide] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [working, setWorking] = useState(false);
+  const loop = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const query = window.matchMedia(WIDE);
+    const update = () => {
+      setWide(query.matches);
+      if (!query.matches) {
+        setPlaying(false);
+        setWorking(false);
+      }
+    };
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  if (!wide) return null;
+  const quiet = {
+    muted: true,
+    playsInline: true,
+    disablePictureInPicture: true,
+    disableRemotePlayback: true,
+    "aria-hidden": true,
+    tabIndex: -1,
+  };
+  return (
+    <>
+      <video
+        {...quiet}
+        className={styles.wave}
+        data-playing={playing}
+        src="/brand/welcome/scene-wide-wave.mp4"
+        autoPlay
+        onPlaying={() => setPlaying(true)}
+        onEnded={() => loop.current?.play().catch(() => {})}
+      />
+      <video
+        {...quiet}
+        ref={loop}
+        className={styles.wave}
+        data-playing={working}
+        src="/brand/welcome/scene-wide-loop.mp4"
+        preload={playing ? "auto" : "none"}
+        loop
+        onPlaying={() => setWorking(true)}
+      />
+    </>
+  );
+}
+
 function LoginPageContent() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -205,9 +265,10 @@ function LoginPageContent() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/welcome/scene-wide.webp"
-            alt="A student high-fives a robot study buddy in a sunny study loft, while five other robots work on science, maths, reading, geography and art."
+            alt="A student high-fives a robot study buddy in a sunny study loft. Two more students study maths and geography with robots, while other robots read, paint and do science."
           />
         </picture>
+        <WavingScene />
         <BuddyDots />
       </div>
 
