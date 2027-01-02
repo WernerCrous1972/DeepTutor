@@ -18,6 +18,7 @@ import shutil
 
 import cookie_lax
 import login_limit
+import who_is_talking
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -211,4 +212,5 @@ if __name__ == "__main__":
     tutor()
     login_limit.patch(ROOT / "deeptutor/api/routers/auth.py")
     cookie_lax.patch(ROOT / "deeptutor/api/routers/auth.py")
+    who_is_talking.patch(ROOT / "deeptutor/services/partners/runtime.py")
     print(f"{NEW} branding applied")
